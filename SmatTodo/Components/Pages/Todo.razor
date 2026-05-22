@@ -1,0 +1,50 @@
+﻿@page "/todo"
+@rendermode InteractiveServer
+
+<h3>To-Do List</h3>
+
+<div class="input-group mb-3">
+    <input type="text"
+           value="@_newTask"
+           @oninput="e => _newTask = e.Value?.ToString() ?? string.Empty"
+           @onkeydown="HandleKeyDown"
+           placeholder="Type a task..."
+           class="form-control" />
+    <button class="btn btn-primary" @onclick="AddTask">Add</button>
+    <button class="btn btn-danger" @onclick="ClearAll">Clear All</button>
+</div>
+
+@if (_tasks.Count == 0)
+{
+    <p class="text-muted">No tasks yet. Add one above!</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var task in _tasks)
+        {
+            <li class="list-group-item">@task</li>
+        }
+    </ul>
+}
+
+@code {
+    private string _newTask = "";
+    private List<string> _tasks = new();
+
+    private void AddTask()
+    {
+        if (!string.IsNullOrWhiteSpace(_newTask))
+        {
+            _tasks.Add(_newTask.Trim());
+            _newTask = "";
+        }
+    }
+
+    private void ClearAll() => _tasks.Clear();
+
+    private void HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") AddTask();
+    }
+}
